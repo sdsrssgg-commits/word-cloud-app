@@ -25,7 +25,7 @@ A terminal window will open. Wait until you see the URL, then open it in your br
 ## Quick Start (developer)
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/word-cloud-app.git
+git clone https://github.com/sdsrssgg-commits/word-cloud-app.git
 cd word-cloud-app
 npm install
 npm start
