@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>课堂互动</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 36px 28px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .question {
+      font-size: 20px;
+      line-height: 1.6;
+      color: #333;
+      text-align: center;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+    .question em {
+      font-style: normal;
+      color: #764ba2;
+      font-weight: 700;
+    }
+    .input-group {
+      margin-bottom: 16px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 18px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .input-group input:focus {
+      border-color: #764ba2;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+    .submit-btn:active {
+      opacity: 0.85;
+    }
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .success {
+      text-align: center;
+      display: none;
+    }
+    .success .check {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+    .success h2 {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .success p {
+      font-size: 16px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="form-section">
+      <div class="question" id="question">加载中...</div>
+      <div id="inputs"></div>
+      <button class="submit-btn" id="submit-btn" onclick="submitWords()">提交</button>
+    </div>
+    <div class="success" id="success-section">
+      <div class="check">&#10003;</div>
+      <h2>谢谢参与！</h2>
+      <p>你的回答已提交</p>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let wordCount = 3;
+
+    // Load config and build form dynamically
+    fetch('/api/config')
+      .then(r => r.json())
+      .then(cfg => {
+        document.getElementById('question').textContent = cfg.question;
+        wordCount = cfg.wordCount || 3;
+        const container = document.getElementById('inputs');
+        for (let i = 1; i <= wordCount; i++) {
+          const div = document.createElement('div');
+          div.className = 'input-group';
+          div.innerHTML = `<label>第 ${i} 个词</label><input type="text" id="word${i}" maxlength="50" autocomplete="off" enterkeyhint="${i < wordCount ? 'next' : 'done'}">`;
+          container.appendChild(div);
+        }
+        // Enter key navigation
+        for (let i = 1; i <= wordCount; i++) {
+          document.getElementById('word' + i).addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (i < wordCount) document.getElementById('word' + (i + 1)).focus();
+              else submitWords();
+            }
+          });
+        }
+      });
+
+    function submitWords() {
+      const words = [];
+      for (let i = 1; i <= wordCount; i++) {
+        const v = document.getElementById('word' + i).value.trim();
+        if (v) words.push(v);
+      }
+      if (words.length === 0) { alert('请至少输入一个词'); return; }
+
+      document.getElementById('submit-btn').disabled = true;
+      socket.emit('submit-words', words);
+      document.getElementById('form-section').style.display = 'none';
+      document.getElementById('success-section').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

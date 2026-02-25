@@ -1,0 +1,14 @@
+{
+  "name": "word-cloud-app",
+  "version": "1.0.0",
+  "description": "Classroom word cloud - students submit words, teacher sees live word cloud",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.0"
+  }
+}
